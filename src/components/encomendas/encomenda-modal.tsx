@@ -23,32 +23,27 @@ export function EncomendaModal({
   produtos,
 }: Props) {
   
-  const router = useRouter();
-  const [salvando, setSalvando] = useState(false);
-  const [dataEntrega, setDataEntrega] = useState("");
-  const [observacao, setObservacao] = useState("");
-  const [nomeCliente, setNomeCliente] =useState("");
-  const [telefoneCliente,setTelefoneCliente,] = useState("");
-  const [produtoId, setProdutoId] = useState("");
-  const [quantidade, setQuantidade] = useState(1);
-  const [cor1, setCor1] = useState("");
+    const router = useRouter();
+    const [salvando, setSalvando] = useState(false);
+    const [dataEntrega, setDataEntrega] = useState("");
+    const [observacao, setObservacao] = useState("");
+    const [nomeCliente, setNomeCliente] =useState("");
+    const [telefoneCliente,setTelefoneCliente,] = useState("");
+    const [produtoId, setProdutoId] = useState("");
+    const [quantidade, setQuantidade] = useState(1);
+    const [cor1, setCor1] = useState("");
 
-  type ItemEncomenda = {
-    produtoId: string;
-    nome: string;
-
-    quantidade: number;
-
-    cor1: string;
-
-    valorUnitario: number;
-    valorTotal: number;
-
-    tempoUnitario: number;
-    tempoTotal: number;
-
-    filamentoUnitario: number;
-    filamentoTotal: number;
+    type ItemEncomenda = {
+        produtoId: string;
+        nome: string;
+        quantidade: number;
+        cor1: string;
+        valorUnitario: number;
+        valorTotal: number;
+        tempoUnitario: number;
+        tempoTotal: number;
+        filamentoUnitario: number;
+        filamentoTotal: number;
     };
 
     const [itens, setItens] = useState<ItemEncomenda[]>([]);
@@ -93,6 +88,10 @@ export function EncomendaModal({
             total + (item.filamentoTotal ?? 0),
             0
         );
+    
+    const produtosOrdenados = [...produtos].sort((a, b) =>
+        a.nome.localeCompare(b.nome, "pt-BR")
+        );
 
     function removerItem(index: number) {
     setItens(
@@ -104,7 +103,6 @@ export function EncomendaModal({
 
 
   async function salvar() {
-    setSalvando(true);
 
     if (!nomeCliente) {
         alert(
@@ -112,65 +110,81 @@ export function EncomendaModal({
         );
 
         return;
-        }
+    }
 
-        if (itens.length === 0) {
+    if (itens.length === 0) {
         alert(
             "Adicione pelo menos um objeto."
         );
 
         return;
+    }
+    
+    setSalvando(true);
+
+    try {
+
+        const response = await fetch(
+            "/api/encomendas",
+            {
+                method: "POST",
+
+                headers: {
+                "Content-Type":
+                    "application/json",
+                },
+
+                body: JSON.stringify({
+                    nomeCliente,
+                    telefoneCliente,
+                    dataEntrega,
+                    observacao,
+                    valorTotal,
+                    itens,
+                    }),
+            }
+        );
+
+        if (response.ok) {
+            
+            limparFormulario();
+            router.refresh();
+            fechar();
         }
+        else {
+            alert("Erro ao salvar a encomenda.");
+        }
+    } catch {
+        alert("Erro de conexão ao salvar a encomenda.");
+    } finally {
+        setSalvando(false);
+    }
+}
 
-    const response = await fetch(
-      "/api/encomendas",
-      {
-        method: "POST",
+  const horas = Math.floor(tempoTotal / 60);
+  const minutos = tempoTotal % 60;
 
-        headers: {
-          "Content-Type":
-            "application/json",
-        },
-
-        body: JSON.stringify({
-            nomeCliente,
-            telefoneCliente,
-            dataEntrega,
-            observacao,
-            valorTotal,
-            itens,
-            }),
-      }
-    );
-
-    if (response.ok) {
-        setNomeCliente("");
-        setTelefoneCliente("");
-        setDataEntrega("");
-        setObservacao("");
-        setItens([]);
-
-        onClose();
-
-        router.refresh();
+  function limparFormulario() {
+    setNomeCliente("");
+    setTelefoneCliente("");
+    setDataEntrega("");
+    setObservacao("");
+    setProdutoId("");
+    setQuantidade(1);
+    setCor1("");
+    setItens([]);
     }
 
-    setSalvando(false);
-  }
-
-  const horas =
-    Math.floor(
-        tempoTotal / 60
-    );
-
-  const minutos =
-    tempoTotal % 60;
+    function fechar() {
+    limparFormulario();
+    onClose();
+    }
 
   return (
     <Dialog
       open={open}
       onOpenChange={(value) => {
-        if (!value) onClose();
+        if (!value) fechar();
       }}
     >
       <DialogContent className="!max-w-[1000px] w-[95vw] max-h-[90vh] overflow-y-auto">
@@ -268,7 +282,7 @@ export function EncomendaModal({
                             Selecione
                         </option>
 
-                        {produtos.map((produto) => (
+                        {produtosOrdenados.map((produto) => (
                             <option
                             key={produto.id}
                             value={produto.id}
@@ -310,7 +324,7 @@ export function EncomendaModal({
                             e.target.value.toUpperCase()
                         )
                         }
-                        className="rounded-xl border p-3"
+                        className="w-full rounded-xl border p-3"
                     />
                 </div>
             </div>
@@ -386,8 +400,8 @@ export function EncomendaModal({
                 <button
                     type="button"
                     onClick={() => {
-                        if (!produtoSelecionado) {
-                        return;
+                        if (!produtoSelecionado || quantidade < 1) {
+                            return;
                         }
 
                         setItens([
@@ -600,7 +614,7 @@ export function EncomendaModal({
         <div className="flex justify-end gap-4 mt-0">
 
             <button
-              onClick={onClose}
+              onClick={fechar}
             >
               Cancelar
             </button>

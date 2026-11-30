@@ -31,6 +31,15 @@ export function TabelaDespesas({
         )
     );
 
+  const nomesCategoria: Record<string, string> = {
+    ADMINISTRATIVO: "Administrativo",
+    DECORACAO: "Decoração",
+    FILAMENTO: "Filamento",
+    MANUTENCAO_MAQUINA: "Manutenção Máquina",
+    ITENS_TRABALHO: "Itens de Trabalho",
+    OUTROS: "Outros",
+  };
+
   return (
     <>
       <input
@@ -50,7 +59,7 @@ export function TabelaDespesas({
                 Cód.
               </th>
 
-              <th className="px-5 py-4 text-left text-xs uppercase text-center">
+              <th className="px-5 py-4 text-center text-xs uppercase text-center">
                 Data
               </th>
 
@@ -58,11 +67,11 @@ export function TabelaDespesas({
                 Descrição
               </th>
 
-              <th className="px-5 py-4 text-left text-xs uppercase text-center">
+              <th className="px-5 py-4 text-center text-xs uppercase text-center">
                 Categoria
               </th>
 
-              <th className="px-5 py-4 text-left text-xs uppercase text-center">
+              <th className="px-5 py-4 text-center text-xs uppercase text-center">
                 Valor
               </th>
 
@@ -85,7 +94,7 @@ export function TabelaDespesas({
                     ).padStart(3, "0")}
                   </td>
 
-                  <td className="px-5 py-4 text-left">
+                  <td className="px-5 py-4 text-center">
                     {despesa.data
                       ? new Date(
                           despesa.data
@@ -97,12 +106,16 @@ export function TabelaDespesas({
                     {despesa.descricao}
                   </td>
 
-                  <td className="px-5 py-4 text-left">
-                    {despesa.categoria}
+                  <td className="px-5 py-4 text-center">
+                    {nomesCategoria[despesa.categoria] ?? despesa.categoria}
                   </td>
 
                   <td className="px-5 py-4 text-center">
-                    {despesa.valor}
+                    R${" "}
+                    {despesa.valor.toLocaleString("pt-BR", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
                   </td>
 
                   <td className="px-5 py-4">

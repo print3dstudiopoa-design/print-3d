@@ -25,7 +25,7 @@ export function ExcluirDespesa({
   async function excluir() {
 
     await fetch(
-      `/api/despesa/${id}`,
+      `/api/despesas/${id}`,
       {
         method: "DELETE",
       }

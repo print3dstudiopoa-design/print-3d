@@ -13,13 +13,13 @@ export async function POST(
         body.tempoEstimadoMinutos,
 
       filamentoGramas:
-        Number(body.filamentoGramas).toFixed(2),
+        Number(body.filamentoGramas),
 
       corPadrao:
         body.corPadrao,
 
       valorPadrao:
-        body.valorPadrao,
+        Number(body.valorPadrao),
 
       valorCusto:
         Number(body.valorCusto),

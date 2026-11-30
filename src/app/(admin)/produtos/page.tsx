@@ -10,7 +10,7 @@ export default async function ProdutosPage() {
       ativo: true,
     },
     orderBy: {
-      codigo: "asc",
+      nome: "asc",
     },
   });
 
@@ -68,9 +68,6 @@ const produtosTela =
         )}`,
     })
   );
-
-console.log(produtos[0]);
-console.log(produtosFormatados[0]);
 
   return (
     <div className="mx-auto w-full px-8">

@@ -19,7 +19,7 @@ interface Props {
     id: string;
     nome: string;
   }[];
-
+  
   venda?: {
     id: string;
     cliente: string;
@@ -47,6 +47,10 @@ export function VendaModal({
     const [dataVenda, setDataVenda] = useState(new Date().toISOString().split("T")[0]);
     const [observacao, setObservacao] = useState("");
     const router = useRouter();
+
+    const produtosOrdenados = [...produtos].sort((a, b) =>
+        a.nome.localeCompare(b.nome, "pt-BR")
+    );
 
     type ItemVenda = {
         produtoId: string;
@@ -105,7 +109,6 @@ export function VendaModal({
   }
 
   async function salvarVenda() {
-    setSalvando(true);
 
     if (!pessoaId) {
         alert("Informe o cliente.");
@@ -121,6 +124,8 @@ export function VendaModal({
         alert("Adicione pelo menos um item.");
         return;
     }
+
+    setSalvando(true);
 
     const pessoaSelecionada =
         pessoas.find(
@@ -177,13 +182,12 @@ export function VendaModal({
 
         router.refresh();
         }
-        else {
-            alert(
-                "Erro ao salvar a venda."
-            );
-            setSalvando(false);
-        }
+    else {
+        alert(
+            "Erro ao salvar a venda."
+        );
         setSalvando(false);
+    }
     }
 
     {/*
@@ -347,7 +351,7 @@ export function VendaModal({
                         Selecione
                         </option>
 
-                        {produtos.map((produto) => (
+                        {produtosOrdenados.map((produto) => (
 
                         <option
                             key={produto.id}

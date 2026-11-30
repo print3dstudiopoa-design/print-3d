@@ -27,6 +27,13 @@ interface Props {
   encomendas: EncomendaTabela[];
 }
 
+const ordemStatus: Record<string, number> = {
+  EM_PRODUCAO: 1,
+  EM_FILA: 2,
+  FINALIZADA: 3,
+  CANCELADA: 4,
+};
+
 export function TabelaEncomendas({
   encomendas,
 }: Props) {
@@ -35,15 +42,35 @@ export function TabelaEncomendas({
 
   const router = useRouter();
 
-  const encomendasFiltradas =
-    encomendas.filter(
-      (encomenda) =>
-        encomenda.cliente
-          .toLowerCase()
-          .includes(
-            pesquisa.toLowerCase()
-          )
-    );
+  const encomendasFiltradas = encomendas
+    .filter((encomenda) =>
+      encomenda.cliente.toLowerCase().includes(pesquisa.toLowerCase())
+    )
+    .sort((a, b) => {
+      // 1º: agrupa por status
+      const statusA = ordemStatus[a.status] ?? 99;
+      const statusB = ordemStatus[b.status] ?? 99;
+
+      if (statusA !== statusB) {
+        return statusA - statusB;
+      }
+
+      // 2º: dentro do mesmo status, da data mais antiga para a mais atual
+      // (sem data de entrega vai para o fim do grupo)
+      const dataA = a.dataEntrega
+        ? new Date(a.dataEntrega).getTime()
+        : Infinity;
+      const dataB = b.dataEntrega
+        ? new Date(b.dataEntrega).getTime()
+        : Infinity;
+
+      if (dataA !== dataB) {
+        return dataA < dataB ? -1 : 1;
+      }
+
+      // 3º: desempate pelo código
+      return a.codigo - b.codigo;
+    });
 
   function getStatusClass(
     status: string

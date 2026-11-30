@@ -1,25 +1,35 @@
 import { prisma } from "@/lib/prisma";
 import VendasClient from "./vendas-client";
 import { TabelaVendas } from "@/components/vendas/tabela-vendas";
+import { FiltroPeriodo } from "../../../../components/filtro-periodo";
 
 export const dynamic = "force-dynamic";
 
-export default async function VendasPage() {
+export default async function VendasPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ mes?: string; ano?: string }>;
+}) {
+  const { mes: mesParam, ano: anoParam } = await searchParams;
 
   const hoje = new Date();
-  const mesAtual = hoje.getMonth();
-  const anoAtual = hoje.getFullYear();
-  const inicioMes = new Date(anoAtual, mesAtual, 1);
 
-  const fimMes =
-    new Date(
-      anoAtual,
-      mesAtual + 1,
-      0,
-      23,
-      59,
-      59
-    );
+    const mes = Number(mesParam) >= 1 && Number(mesParam) <= 12
+      ? Number(mesParam)
+      : hoje.getMonth() + 1;
+
+    const ano = Number(anoParam) >= 2000 && Number(anoParam) <= 2100
+      ? Number(anoParam)
+      : hoje.getFullYear();
+
+    const inicioMes = new Date(ano, mes - 1, 1);
+    const fimMes = new Date(ano, mes, 0, 23, 59, 59, 999);
+
+    const anoAtual = hoje.getFullYear();
+    const anos = Array.from({ length: 6 }, (_, i) => anoAtual - 4 + i);
+  
+    const mesAtual = hoje.getMonth();
+
 
   const vendas =
     await prisma.venda.findMany({
@@ -88,31 +98,21 @@ export default async function VendasPage() {
       0
     );
 
-  const vendasTabela =
-  vendas.map((venda) => ({
-    ...venda,
+  const vendasTabela = vendas.map((venda) => ({
+    id: venda.id,
+    codigo: venda.codigo,
+    dataPedido: venda.dataPedido.toISOString(),
+    cliente: venda.cliente,
+    formaPagamento: venda.formaPagamento,
+    valorTotal: Number(venda.valorTotal),
 
-    dataPedido:
-      venda.dataPedido.toISOString(),
-
-    valorTotal:
-      Number(venda.valorTotal),
-
-    itens: venda.itens.map(
-      (item) => ({
-        ...item,
-
-        valorUnitario:
-          Number(
-            item.valorUnitario
-          ),
-
-        valorTotal:
-          Number(
-            item.valorTotal
-          ),
-      })
-    ),
+    itens: venda.itens.map((item) => ({
+      id: item.id,
+      quantidade: item.quantidade,
+      produto: {
+        nome: item.produto?.nome ?? "Produto removido",
+      },
+    })),
   }));
 
   return (
@@ -166,32 +166,8 @@ export default async function VendasPage() {
     {/* Filtros e Resumo */}
 
     <div className="mb-6 flex items-center justify-between">
-
-      <div className="flex gap-3">
-
-        <select
-          className="
-            rounded-xl
-            border
-            px-4
-            py-2
-          "
-        >
-          <option>Novembro</option>
-        </select>
-
-        <select
-          className="
-            rounded-xl
-            border
-            px-4
-            py-2
-          "
-        >
-          <option>2026</option>
-        </select>
-
-      </div>
+      
+          <FiltroPeriodo mes={mes} ano={ano} anos={anos} />        
 
       <div className="grid grid-cols-4 gap-3">
 

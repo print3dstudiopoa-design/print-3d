@@ -42,22 +42,12 @@ export function ProdutoModal({
   useEffect(() => {
     if (produto) {
       setNome(produto.nome ?? "");
-      setTempo(
-        produto.tempoEstimadoMinutos?.toString() ?? ""
-      );
-      setFilamentoGramas(
-        produto.filamentoGramas?.toString() ?? ""
-      );
+      setTempo(produto.tempoEstimadoMinutos?.toString() ?? "");
+      setFilamentoGramas(produto.filamentoGramas?.toString() ?? "");
       setCor(produto.corPadrao ?? "");
-      setValor(
-        produto.valorPadrao?.toString() ?? ""
-      );
-      setValorCusto(
-        String(produto.valorCusto)
-      );
-      setObservacao(
-        produto.observacao ?? ""
-      );
+      setValor(produto.valorPadrao?.toString() ?? "");
+      setValorCusto(produto.valorCusto?.toString() ?? "");
+      setObservacao(produto.observacao ?? "");
     } else {
       setNome("");
       setTempo("");
@@ -136,6 +126,7 @@ export function ProdutoModal({
 
               <input
                 value={tempo}
+                type="number"
                 onChange={(e) =>
                     setTempo(e.target.value)
                 }
@@ -150,6 +141,7 @@ export function ProdutoModal({
 
               <input
                 value={filamentoGramas}
+                type="number"
                 onChange={(e) =>
                     setFilamentoGramas(e.target.value)
                 }
@@ -180,6 +172,7 @@ export function ProdutoModal({
 
                 <input
                   value={valor}
+                  type="number"
                   onChange={(e) =>
                       setValor(e.target.value)
                   }
@@ -222,6 +215,7 @@ export function ProdutoModal({
           <div className="flex justify-end gap-3">
             <button
               onClick={onClose}
+              type="button"
               className="px-4 py-2 text-stone-600"
             >
               Cancelar
@@ -230,6 +224,7 @@ export function ProdutoModal({
             <button
               onClick={salvarProduto}
               disabled={salvando}
+              type="button"
               className="
                 rounded-xl
                 bg-orange-700
@@ -251,6 +246,11 @@ export function ProdutoModal({
 
   async function salvarProduto() {
 
+    if (!nome.trim()) {
+      alert("Informe o nome do objeto.");
+      return;
+    }
+
     setSalvando(true);
 
     const url = produto
@@ -261,46 +261,48 @@ export function ProdutoModal({
       ? "PUT"
       : "POST";
 
-    const response = await fetch(url, {
-      method: metodo,
+    try {
+
+      const response = await fetch(url, {
+        method: metodo,
 
       headers: {
         "Content-Type":
           "application/json",
       },
 
-    body: JSON.stringify({
-      nome,
+      body: JSON.stringify({
+          nome,
+          tempoEstimadoMinutos: Number(tempo),
+          filamentoGramas: Number(filamentoGramas),
+          corPadrao: cor,
+          valorPadrao: Number(valor),
+          valorCusto: Number(valor), 
+          observacao,
+        }),
+      });
 
-      tempoEstimadoMinutos:
-        Number(tempo),
-
-      filamentoGramas:
-        Number(filamentoGramas),
-
-      corPadrao: cor,
-
-      valorPadrao:
-        Number(valor),
-
-      valorCusto, 
-
-      observacao,
-    }),
-  });
-
-  if (response.ok) {
-    setNome("");
-    setTempo("");
-    setFilamentoGramas("");
-    setCor("");
-    setValor("");
-    setObservacao("");
-    setSalvando(false);
-    
-    onClose();
-    
-    router.refresh();
-  }
+      if (response.ok) {
+        setNome("");
+        setTempo("");
+        setFilamentoGramas("");
+        setCor("");
+        setValor("");
+        setValorCusto("");
+        setObservacao("");
+        setSalvando(false);
+        
+        onClose();
+        
+        router.refresh();
+      }
+      else {
+        alert("Erro ao salvar o produto.");
+      }
+    } catch {
+        alert("Erro de conexão ao salvar o produto.");
+    } finally {
+      setSalvando(false);
+    }
 }
 }
