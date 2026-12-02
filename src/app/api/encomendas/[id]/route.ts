@@ -1,30 +1,28 @@
 import { prisma } from "@/lib/prisma";
 
-type Params = {
-  params: Promise<{ id: string }>;
-};
-
 export async function DELETE(
   request: Request,
-  { params }: Params
+  { params }: { params: Promise<{ id: string }> }
 ) {
-
   const { id } = await params;
 
-  await prisma.encomendaItem.deleteMany({
-    where: {
-      encomendaId: id,
-    },
-  });
+  try {
+    await prisma.$transaction([
+      prisma.encomendaItem.deleteMany({
+        where: { encomendaId: id },
+      }),
+      prisma.encomenda.delete({
+        where: { id },
+      }),
+    ]);
 
-  await prisma.encomenda.delete({
-    where: {
-      id,
-    },
-  });
+    return Response.json({ success: true });
+  } catch (error) {
+    console.error(error);
 
-  return Response.json({
-    success: true,
-  });
-
+    return Response.json(
+      { success: false, error: "Erro ao excluir a encomenda." },
+      { status: 500 }
+    );
+  }
 }

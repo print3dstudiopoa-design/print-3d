@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { VisualizarEncomenda } from "./visualizar-encomenda";
+import { ExcluirEncomenda } from "./excluir-encomenda";
 
 interface EncomendaTabela {
   id: string;
@@ -22,6 +23,7 @@ interface ItemEncomenda {
     nome: string;
   };
 }
+
 
 interface Props {
   encomendas: EncomendaTabela[];
@@ -159,19 +161,19 @@ export function TabelaEncomendas({
                 Itens
               </th>
 
-              <th className="px-5 py-4 text-left text-xs uppercase">
+              <th className="px-5 py-4 text-center text-xs uppercase">
                 Entrega
               </th>
 
-              <th className="px-5 py-4 text-left text-xs uppercase">
+              <th className="px-5 py-4 text-center text-xs uppercase">
                 Situação
               </th>
 
-              <th className="px-5 py-4 text-right text-xs uppercase">
+              <th className="px-5 py-4 text-center text-xs uppercase">
                 Valor
               </th>
 
-              <th className="px-5 py-4 text-right text-xs uppercase">
+              <th className="px-5 py-4 text-center text-xs uppercase">
                 Ações
               </th>
 
@@ -218,7 +220,7 @@ export function TabelaEncomendas({
                       )}
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-4 text-center">
 
                     {encomenda.dataEntrega
                       ? new Date(
@@ -230,7 +232,7 @@ export function TabelaEncomendas({
 
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-4 text-center">
 
                     <select
                       value={encomenda.status}
@@ -272,7 +274,7 @@ export function TabelaEncomendas({
 
                   </td>
 
-                  <td className="px-5 py-4 text-right">
+                  <td className="px-5 py-4 text-center">
 
                     R${" "}
                     {Number(
@@ -287,15 +289,16 @@ export function TabelaEncomendas({
 
                   </td>
 
-                  <td>
+                  <td className="px-5 py-4">
                     <div className="flex justify-center gap-3">
+                      <VisualizarEncomenda encomenda={encomenda} />
 
-                      <VisualizarEncomenda
-                        encomenda={encomenda}
+                      <ExcluirEncomenda
+                        id={encomenda.id}
+                        codigo={encomenda.codigo}
+                        cliente={encomenda.cliente}
                       />
-
                     </div>
-
                   </td>
 
                 </tr>

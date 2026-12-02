@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, } from "@/components/ui/dialog";
 import { useRouter } from "next/navigation";
+import { CalculadoraPrecoModal } from "./calculadora-preco-modal";
 
 interface Produto {
   id: string;
@@ -38,6 +39,9 @@ export function ProdutoModal({
     const [observacao, setObservacao] = useState(produto?.observacao ?? "");
     const [salvando, setSalvando] = useState(false);
     const [valorCusto, setValorCusto] = useState(produto?.valorCusto?.toString() ?? "" );
+
+    
+    const [calcAberta, setCalcAberta] = useState(false);
 
   useEffect(() => {
     if (produto) {
@@ -170,14 +174,22 @@ export function ProdutoModal({
                   Valor Padrão (R$)
                 </label>
 
-                <input
-                  value={valor}
-                  type="number"
-                  onChange={(e) =>
-                      setValor(e.target.value)
-                  }
-                  className="w-full rounded-xl border p-3"
+                <div className="flex gap-2">
+                  <input
+                    value={valor}
+                    onChange={(e) => setValor(e.target.value)}
+                    className="w-full rounded-xl border p-3"
                   />
+
+                  <button
+                    type="button"
+                    onClick={() => setCalcAberta(true)}
+                    title="Calcular preço de venda"
+                    className="rounded-xl border px-3"
+                  >
+                    🧮
+                  </button>
+                </div>
             </div>
 
             <div>
@@ -240,6 +252,19 @@ export function ProdutoModal({
             </button>
           </div>
         </div>
+        <CalculadoraPrecoModal
+          open={calcAberta}
+          onClose={() => setCalcAberta(false)}
+          pesoInicial={Number(filamentoGramas) || 0}
+          tempoInicialMinutos={Number(tempo) || 0}
+          onAplicar={(preco, custo, pesoComPerda, tempoInicialMinutos) => {
+            setValor(preco.toFixed(2));
+            setValorCusto(custo.toFixed(2));
+            setFilamentoGramas(pesoComPerda.toFixed(1));
+            setTempo(tempoInicialMinutos.toString());
+            setCalcAberta(false);
+          }}
+        />
       </DialogContent>
     </Dialog>
   );
