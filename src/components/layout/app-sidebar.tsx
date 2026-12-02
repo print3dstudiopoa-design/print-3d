@@ -13,7 +13,6 @@ import {
   Settings,
   ShoppingCart,
   Receipt,
-  Calculator,
   BarChart3,
 } from "lucide-react";
 
@@ -60,13 +59,6 @@ const menu = [
         href: "/financeiro/despesas",
          icon: Receipt,
       },
-
-      {
-        label: "Calculadora",
-        href: "/financeiro/calculadora",
-         icon: Calculator,
-      },
-
       {
         label: "Relatórios",
         href: "/financeiro/relatorios",
