@@ -67,19 +67,6 @@ model Pessoa {
   updatedAt DateTime @updatedAt
 }
 
-model Configuracao {
-  id String @id @default(cuid())
-
-  percentualPerda Decimal @db.Decimal(5, 2)
-
-  valorKwh Decimal @db.Decimal(10, 4)
-
-  valorFilamentoKg Decimal @db.Decimal(10, 2)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
 model Cor {
   id String @id @default(cuid())
 
@@ -234,4 +221,13 @@ enum categoriaDespesa {
   MANTENCAO_MAQUINA
   ITENS_TRABALHO
   OUTROS
+}
+
+model Configuracao {
+  id              String   @id @default("padrao")
+  filamentoPorKg  Float    @default(120)
+  perdaPercentual Float    @default(10)
+  potenciaWatts   Float    @default(220)
+  energiaKwh      Float    @default(0.95)
+  updatedAt       DateTime @updatedAt
 }

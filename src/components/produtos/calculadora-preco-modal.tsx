@@ -7,6 +7,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  CONFIG_PADRAO,
+  type ConfigCalculadora,
+} from "@/lib/configuracao-padrao";
 
 interface Props {
   open: boolean;
@@ -20,10 +24,6 @@ const PADRAO = {
   lote: "1",
   peso: "",
   tempo: "",
-  filamento: "120",
-  perda: "10",
-  potencia: "220",
-  energia: "0.95",
   maquina: "0",
   acabamento: "0.5",
   trabalho: "0",
@@ -37,10 +37,6 @@ const CAMPOS: { chave: Chave; label: string; step: string }[] = [
   { chave: "lote", label: "Peças no lote", step: "1" },
   { chave: "peso", label: "Peso da peça (g)", step: "0.1" },
   { chave: "tempo", label: "Tempo impressão (h)", step: "0.1" },
-  { chave: "filamento", label: "Filamento (R$/kg)", step: "0.01" },
-  { chave: "perda", label: "Perda / falha (%)", step: "1" },
-  { chave: "potencia", label: "Potência (W)", step: "1" },
-  { chave: "energia", label: "Energia (R$/kWh)", step: "0.01" },
   { chave: "maquina", label: "Máquina (R$/h)", step: "0.01" },
   { chave: "acabamento", label: "Acabamento (h)", step: "0.1" },
   { chave: "trabalho", label: "Seu trabalho (R$/h)", step: "0.01" },
@@ -68,10 +64,13 @@ export function CalculadoraPrecoModal({
   tempoInicialMinutos,
 }: Props) {
   const [campos, setCampos] = useState(PADRAO);
+  const [config, setConfig] = useState<ConfigCalculadora>(CONFIG_PADRAO);
 
   // Ao abrir, aproveita o peso e o tempo já preenchidos no cadastro do produto
   useEffect(() => {
     if (!open) return;
+
+    let ativo = true;
 
     setCampos((atual) => ({
       ...atual,
@@ -80,6 +79,24 @@ export function CalculadoraPrecoModal({
         ? String(Math.round((tempoInicialMinutos / 60) * 100) / 100)
         : atual.tempo,
     }));
+
+      fetch("/api/configuracoes", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : CONFIG_PADRAO))
+        .then((dados: ConfigCalculadora) => {
+          if (!ativo) return;
+          setConfig(dados);
+          setCampos((atual) => ({
+            ...atual,
+          }));
+        })
+        .catch(() => {
+          // sem conexão: segue com os valores padrão de fábrica
+        });
+
+      return () => {
+        ativo = false;
+      };
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -91,10 +108,6 @@ export function CalculadoraPrecoModal({
     lote: Math.max(1, Math.floor(num(campos.lote))),
     peso: num(campos.peso),
     tempo: num(campos.tempo),
-    filamento: num(campos.filamento),
-    perda: num(campos.perda),
-    potencia: num(campos.potencia),
-    energia: num(campos.energia),
     maquina: num(campos.maquina),
     acabamento: num(campos.acabamento),
     trabalho: num(campos.trabalho),
@@ -102,9 +115,9 @@ export function CalculadoraPrecoModal({
     margem: num(campos.margem),
   };
 
-  const pesoComPerda = n.peso * (1 + n.perda / 100);
-  const material = pesoComPerda * (n.filamento / 1000);
-  const energia = (n.potencia / 1000) * n.tempo * n.energia;
+  const pesoComPerda = n.peso * (1 + config.perdaPercentual / 100);
+  const material = pesoComPerda * (config.filamentoPorKg / 1000);
+  const energia = (config.potenciaWatts / 1000) * n.tempo * config.energiaKwh;
   const maquina = n.maquina * n.tempo;
   const trabalho = n.acabamento * n.trabalho;
   const embalagem = n.embalagem;
@@ -165,6 +178,20 @@ export function CalculadoraPrecoModal({
               })}{" "}
               g por peça.
             </p>
+
+            <p className="mt-1 text-xs text-stone-500">
+              Filamento, energia, máquina, mão de obra e embalagem vêm das{" "}
+              <a
+                href="/configuracoes"
+                target="_blank"
+                rel="noreferrer"
+                className="underline"
+              >
+                Configurações
+              </a>
+              .
+            </p>
+            
           </div>
 
           <div className="col-span-2 rounded-2xl bg-stone-100 p-4">
