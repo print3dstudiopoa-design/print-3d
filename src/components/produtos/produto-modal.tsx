@@ -257,10 +257,10 @@ export function ProdutoModal({
           onClose={() => setCalcAberta(false)}
           pesoInicial={Number(filamentoGramas) || 0}
           tempoInicialMinutos={Number(tempo) || 0}
-          onAplicar={(preco, custo, pesoComPerda, tempoInicialMinutos) => {
+          onAplicar={(preco, custo, pesoPeca, tempoInicialMinutos) => {
             setValor(preco.toFixed(2));
             setValorCusto(custo.toFixed(2));
-            setFilamentoGramas(pesoComPerda.toFixed(1));
+            setFilamentoGramas(pesoPeca.toFixed(1));
             setTempo(tempoInicialMinutos.toString());
             setCalcAberta(false);
           }}
@@ -268,6 +268,7 @@ export function ProdutoModal({
       </DialogContent>
     </Dialog>
   );
+  
 
   async function salvarProduto() {
 
@@ -302,7 +303,7 @@ export function ProdutoModal({
           filamentoGramas: Number(filamentoGramas),
           corPadrao: cor,
           valorPadrao: Number(valor),
-          valorCusto: Number(valor), 
+          valorCusto: Number(valorCusto), 
           observacao,
         }),
       });
@@ -315,7 +316,6 @@ export function ProdutoModal({
         setValor("");
         setValorCusto("");
         setObservacao("");
-        setSalvando(false);
         
         onClose();
         

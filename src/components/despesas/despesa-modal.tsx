@@ -27,16 +27,12 @@ export function DespesaModal({
 }: DespesaModalProps){
 
     const router = useRouter();
-    const [descricao, setDescricao] = 
-      useState(despesa?.descricao ?? "");
+    const [descricao, setDescricao] = useState(despesa?.descricao ?? "");
     const [valor, setValor] = useState(despesa?.valor?.toString() ?? "" );
-    const [observacao, setObservacao] = 
-      useState(despesa?.observacao ?? "");
-    const [data, setData] = 
-      useState(despesa?.data?.split("T")[0] ?? "");
+    const [observacao, setObservacao] = useState(despesa?.observacao ?? "");
+    const [data, setData] = useState(despesa?.data?.split("T")[0] ?? "");
     const [salvando, setSalvando] = useState(false);
-    const [categoria, setCategoria] = 
-      useState(despesa?.categoria ?? "ADMINISTRATIVO"
+    const [categoria, setCategoria] = useState(despesa?.categoria ?? "ADMINISTRATIVO"
 );
 
   useEffect(() => {
@@ -51,7 +47,7 @@ export function DespesaModal({
       setDescricao("");
       setValor("");
       setObservacao("");
-      setData("");
+      setData(new Date().toISOString().split("T")[0]);
       setCategoria("ADMINISTRATIVO");
     }
   }, [despesa, open]);

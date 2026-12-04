@@ -11,8 +11,7 @@ import {
 interface Props {
   open: boolean;
   onClose: () => void;
-  onAplicar: (valor: number, 
-    custo: number, pesoTela: number, tempoMinutos: number) => void;
+  onAplicar: (valor: number, custo: number, pesoTela: number, tempoMinutos: number) => void;
   pesoInicial?: number;
   tempoInicialMinutos?: number;
 }
@@ -29,7 +28,7 @@ const PADRAO = {
   acabamento: "0.5",
   trabalho: "0",
   embalagem: "1",
-  margem: "100",
+  margem: "200",
 };
 
 type Chave = keyof typeof PADRAO;

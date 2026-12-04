@@ -27,7 +27,7 @@ export function EditarProduto({
     <>
       <button
         onClick={() => {
-          console.log("clicou editar");
+          //console.log("clicou editar");
           setOpen(true);
         }}
       >

@@ -39,6 +39,13 @@ export function TabelaProdutos({
           pesquisa.toLowerCase()
         )
     );
+  
+  function moeda(valor: number) {
+    return `R$ ${Number(valor).toLocaleString("pt-BR", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+  }
 
   return (
     <>
@@ -63,27 +70,27 @@ export function TabelaProdutos({
                 Objeto
               </th>
 
-              <th className="px-5 py-4 text-left text-xs uppercase text-center">
+              <th className="px-5 py-4 text-xs uppercase text-center">
                 Tempo
               </th>
 
-              <th className="px-5 py-4 text-left text-xs uppercase text-center">
+              <th className="px-5 py-4 text-xs uppercase text-center">
                 Filamento
               </th>
 
-              <th className="px-5 py-4 text-left text-xs uppercase text-center">
+              <th className="px-5 py-4 text-xs uppercase text-center">
                 Cor padrão
               </th>
 
-              <th className="px-5 py-4 text-right text-xs uppercase text-center">
+              <th className="px-5 py-4 text-xs uppercase text-center">
                 Valor Custo
               </th>
 
-              <th className="px-5 py-4 text-right text-xs uppercase text-center">
+              <th className="px-5 py-4 text-xs uppercase text-center">
                 Valor Venda
               </th>
 
-              <th className="px-5 py-4 text-center text-xs uppercase text-center">
+              <th className="px-5 py-4 text-xs uppercase text-center">
                 Ações
               </th>
             </tr>
@@ -119,7 +126,7 @@ export function TabelaProdutos({
                   </td>
 
                   <td className="px-5 py-4 text-center">
-                    {produto.valorCusto}
+                    {moeda(produto.valorCusto)}
                   </td>
                   
                   <td className="px-5 py-4 text-center">

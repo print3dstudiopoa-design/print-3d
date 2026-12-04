@@ -24,12 +24,8 @@ export default async function VendasPage({
 
     const inicioMes = new Date(ano, mes - 1, 1);
     const fimMes = new Date(ano, mes, 0, 23, 59, 59, 999);
-
     const anoAtual = hoje.getFullYear();
     const anos = Array.from({ length: 6 }, (_, i) => anoAtual - 4 + i);
-  
-    const mesAtual = hoje.getMonth();
-
 
   const vendas =
     await prisma.venda.findMany({

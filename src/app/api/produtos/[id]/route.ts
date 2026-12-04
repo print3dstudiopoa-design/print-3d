@@ -43,20 +43,12 @@ export async function PUT(
 
     data: {
       nome: body.nome,
-      
-      tempoEstimadoMinutos:
-        Number(body.tempoEstimadoMinutos),
-
-      filamentoGramas:
-        Number(body.filamentoGramas),
-
+      tempoEstimadoMinutos:Number(body.tempoEstimadoMinutos),
+      filamentoGramas: Number(body.filamentoGramas),
       corPadrao: body.corPadrao,
-
-      valorPadrao:
-        Number(body.valorPadrao),
-
-      observacao:
-        body.observacao,
+      valorPadrao: Number(body.valorPadrao),
+      valorCusto: Number(body.valorCusto),
+      observacao: body.observacao,
     },
   });
 
