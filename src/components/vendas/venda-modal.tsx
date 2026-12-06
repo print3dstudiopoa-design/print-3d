@@ -1,9 +1,7 @@
 "use client";
-
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {Dialog, DialogContent, DialogHeader, DialogTitle,} from "@/components/ui/dialog";
-
 
 interface Props {
   open: boolean;
@@ -28,8 +26,6 @@ interface Props {
   };
 }
 
-
-
 export function VendaModal({
   open,
   onClose,
@@ -47,6 +43,8 @@ export function VendaModal({
     const [dataVenda, setDataVenda] = useState(new Date().toISOString().split("T")[0]);
     const [observacao, setObservacao] = useState("");
     const router = useRouter();
+    const [descontoPercentual, setDescontoPercentual] = useState("");
+    const [descontoValor, setDescontoValor] = useState("");
 
     const produtosOrdenados = [...produtos].sort((a, b) =>
         a.nome.localeCompare(b.nome, "pt-BR")
@@ -68,45 +66,58 @@ export function VendaModal({
             produto.id === produtoId
         );
 
-  const valorUnitario =
-    produtoSelecionado?.valor ?? 0;
+    const valorUnitario =
+        produtoSelecionado?.valor ?? 0;
 
-  const valorLinha =
-    valorUnitario * quantidade;
+    const valorLinha =
+        valorUnitario * quantidade;
 
-  const totalPedido =
-    itens.reduce(
-      (total, item) =>
-        total + item.valorTotal,
-      0
-    );
+    const subtotal = itens.reduce(
+        (total, item) => total + item.valorTotal,
+        0
+        );
 
-  function adicionarItem() {
+    const percentual = Math.min(
+        100,
+        Math.max(0, Number(descontoPercentual) || 0)
+        );
 
-    if (!produtoSelecionado)
-      return;
+    const descontoDoPercentual = Math.round(subtotal * percentual) / 100;
+    const descontoFixo = Math.max(0, Number(descontoValor) || 0);
 
-    setItens([
-      ...itens,
-      {
-        produtoId:
-          produtoSelecionado.id,
+    const descontoTotal = Math.min(
+        subtotal,
+        descontoDoPercentual + descontoFixo
+        );
 
-        nome:
-          produtoSelecionado.nome,
+    const totalPedido = Math.round((subtotal - descontoTotal) * 100) / 100;
 
-        quantidade,
+    function adicionarItem() {
 
-        valorUnitario,
+        if (!produtoSelecionado)
+        return;
 
-        valorTotal:
-          valorLinha,
-      },
-    ]);
+        setItens([
+        ...itens,
+        {
+            produtoId:
+            produtoSelecionado.id,
 
-    setProdutoId("");
-    setQuantidade(1);
-  }
+            nome:
+            produtoSelecionado.nome,
+
+            quantidade,
+
+            valorUnitario,
+
+            valorTotal:
+            valorLinha,
+        },
+        ]);
+
+        setProdutoId("");
+        setQuantidade(1);
+    }
 
   async function salvarVenda() {
 
@@ -122,6 +133,11 @@ export function VendaModal({
 
     if (itens.length === 0) {
         alert("Adicione pelo menos um item.");
+        return;
+    }
+
+    if (descontoDoPercentual + descontoFixo > subtotal + 0.001) {
+        alert("O desconto não pode ser maior que o valor da venda.");
         return;
     }
 
@@ -164,47 +180,33 @@ export function VendaModal({
             itens,
         }),
         }
-    );
-
-    if (response.ok) {
-        setDataVenda(
-            new Date()
-                .toISOString()
-                .split("T")[0]
-            );
-        setFormaPagamento("PIX");
-        setProdutoId("");
-        setQuantidade(1);
-        setItens([]);
-        setObservacao("");
-        setSalvando(false);
-        onClose();
-
-        router.refresh();
-        }
-    else {
-        alert(
-            "Erro ao salvar a venda."
         );
-        setSalvando(false);
+
+        if (response.ok) {
+            setDataVenda(
+                new Date()
+                    .toISOString()
+                    .split("T")[0]
+                );
+            setFormaPagamento("PIX");
+            setProdutoId("");
+            setQuantidade(1);
+            setItens([]);
+            setObservacao("");
+            setDescontoPercentual("");
+            setDescontoValor("");
+            setSalvando(false);
+            onClose();
+
+            router.refresh();
+            }
+            else {
+                alert(
+                    "Erro ao salvar a venda."
+                );
+                setSalvando(false);
+            }
     }
-    }
-
-    {/*
-    useEffect(() => {
-
-        if (!venda) return;
-
-        setFormaPagamento(
-            venda.formaPagamento
-        );
-
-        setObservacao(
-            venda.observacao ?? ""
-        );
-
-        }, [venda]);
-*/}
 
   return (
     <Dialog
@@ -215,7 +217,7 @@ export function VendaModal({
 
         <DialogHeader>
 
-          <DialogTitle className="mb-2 block text-lx font-bold uppercase text-stone-500">
+          <DialogTitle className="mb-0 block text-lx font-bold uppercase text-stone-500">
             {venda
                 ? "Editar Venda"
                 : "Nova Venda"}
@@ -226,7 +228,7 @@ export function VendaModal({
         <div className="grid grid-cols-15 gap-2">
 
             <div className="col-span-2">
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-stone-500">
+                <label className="mb-0 block text-xs font-semibold uppercase tracking-wider text-stone-500">
                 Data da Venda
                 </label>
 
@@ -236,12 +238,12 @@ export function VendaModal({
                     onChange={(e) =>
                         setDataVenda(e.target.value)
                     }
-                    className="w-full rounded-xl border p-3"
+                    className="w-full rounded-xl border p-2"
                 />
             </div>
 
             <div className="col-span-5">
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-stone-500">
+                <label className="mb-0 block text-xs font-semibold uppercase tracking-wider text-stone-500">
                 Cliente
                 </label>
 
@@ -250,7 +252,7 @@ export function VendaModal({
                     onChange={(e) =>
                         setPessoaId(e.target.value)
                     }
-                    className="w-full rounded-xl border p-3"
+                    className="w-full rounded-xl border p-2"
                     >
 
                     <option value="">
@@ -273,7 +275,7 @@ export function VendaModal({
 
             <div className="col-span-3">
 
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-stone-500">
+                <label className="mb-0 block text-xs font-semibold uppercase tracking-wider text-stone-500">
                     Forma de Pagamento
                 </label>
 
@@ -284,7 +286,7 @@ export function VendaModal({
                         e.target.value
                         )
                     }
-                    className="w-full rounded-xl border p-3"
+                    className="w-full rounded-xl border p-2"
                     >
                     <option value="PIX">
                         PIX
@@ -304,20 +306,20 @@ export function VendaModal({
                 </select>
             </div>
 
-            <div className="rounded-2xl justify-end bg-stone-100 px-4 py-2 text-right col-span-5">
+            <div className="rounded-2xl justify-end bg-stone-100 px-4 py-1 text-right col-span-5">
 
                 <div className="text-xs uppercase tracking-wider text-stone-500">
-                Total do Pedido
+                    Total do Pedido
                 </div>
 
-                <div className="mt-0 text-2xl font-bold">
+                <div className="text-2xl font-bold">
 
-                R$ {totalPedido.toLocaleString(
-                    "pt-BR",
-                    {
-                    minimumFractionDigits: 2,
-                    }
-                )}
+                    R$ {totalPedido.toLocaleString(
+                        "pt-BR",
+                        {
+                        minimumFractionDigits: 2,
+                        }
+                    )}
 
                 </div>
 
@@ -327,7 +329,7 @@ export function VendaModal({
         
         <div className="mt-0 rounded-xl border p-2">
 
-            <h3 className="mb-1 font-semibold">
+            <h3 className="mb-0 font-semibold">
                 ITENS:
             </h3>
 
@@ -335,7 +337,7 @@ export function VendaModal({
 
                 <div className="col-span-5">
 
-                    <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-stone-500">
+                    <label className="mb-0 block text-xs font-semibold uppercase tracking-wider text-stone-500">
                         Produto
                     </label>
 
@@ -344,7 +346,7 @@ export function VendaModal({
                         onChange={(e) =>
                         setProdutoId(e.target.value)
                         }
-                        className="w-full rounded-xl border p-2"
+                        className="w-full rounded-xl border p-1"
                     >
 
                         <option value="">
@@ -367,7 +369,7 @@ export function VendaModal({
 
                 <div className="col-span-1">
 
-                    <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-center text-stone-500">
+                    <label className="mb-0 block text-xs font-semibold uppercase tracking-wider text-center text-stone-500">
                         QTD
                     </label>
 
@@ -380,13 +382,13 @@ export function VendaModal({
                             Number(e.target.value)
                         )
                         }
-                        className="w-full rounded-xl border p-2 text-center"
+                        className="w-full rounded-xl border p-1 text-center"
                     />
                 </div>
 
                 <div className="col-span-2">
 
-                    <label className="mb-2 block text-xs font-semibold uppercase text-center tracking-wider text-stone-500">
+                    <label className="mb-0 block text-xs font-semibold uppercase text-center tracking-wider text-stone-500">
                         Valor Unitário
                     </label>
 
@@ -398,14 +400,14 @@ export function VendaModal({
                             minimumFractionDigits: 2,
                         }
                         )}`}
-                        className="w-full rounded-xl border p-2 bg-stone-50 text-center"
+                        className="w-full rounded-xl border p-1 bg-stone-50 text-center"
                     />
 
                 </div>
 
                 <div className="col-span-2">
 
-                    <label className="mb-2 block text-xs text-center font-semibold uppercase tracking-wider text-stone-500">
+                    <label className="mb-0 block text-xs text-center font-semibold uppercase tracking-wider text-stone-500">
                     Valor Total da Linha
                     </label>
 
@@ -417,21 +419,22 @@ export function VendaModal({
                         minimumFractionDigits: 2,
                         }
                     )}`}
-                    className="rounded-xl border bg-stone-50 p-2 text-center"
+                    className="rounded-xl border bg-stone-50 p-1 text-center"
                     />
 
                 </div>
                 
-                <div className="col-span-2 gap-4 flex justify-end w-full">
+                <div className="col-span-2 flex justify-end w-full">
                     <button
                         type="button"
                         onClick={adicionarItem}
                         className="
                             rounded-xl
                             bg-orange-700
-                            px-1
-                            py-1
-                            mt-6
+                            px-2
+                            py-2
+                            mt-3
+                            p-1
                             text-white
                             w-full
                             "
@@ -554,6 +557,67 @@ export function VendaModal({
 
             </div>
 
+            <div className="grid grid-cols-12 items-end gap-4 mt-2">
+                <div className="col-span-3">
+                    <label className="mb-0 block text-xs font-semibold uppercase tracking-wider text-black">
+                    Desconto (%)
+                    </label>
+
+                    <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="0.01"
+                        value={descontoPercentual}
+                        onChange={(e) => setDescontoPercentual(e.target.value)}
+                        className="w-full rounded-xl border p-1 text-center font-bold"
+                        />
+                </div>
+
+                <div className="col-span-3 ">
+                    <label className="mb-0 block text-xs font-semibold uppercase tracking-wider text-black">
+                    Desconto (R$)
+                    </label>
+
+                    <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={descontoValor}
+                        onChange={(e) => setDescontoValor(e.target.value)}
+                        className="w-full rounded-xl border p-1 text-center font-bold"
+                        />
+                </div>
+
+                <div className="col-span-3">
+                    <label className="mb-0 block text-xs font-semibold uppercase tracking-wider text-center text-black">
+                    Subtotal
+                    </label>
+
+                    <input
+                        disabled
+                        value={`R$ ${subtotal.toLocaleString("pt-BR", {
+                            minimumFractionDigits: 2,
+                        })}`}
+                        className="w-full rounded-xl border font-bold p-1 text-center"
+                        />
+                </div>
+
+                <div className="col-span-3">
+                    <label className="mb-0 block text-xs font-semibold uppercase tracking-wider text-center text-black">
+                    Desconto Total
+                    </label>
+
+                    <input
+                        disabled
+                        value={`- R$ ${descontoTotal.toLocaleString("pt-BR", {
+                            minimumFractionDigits: 2,
+                        })}`}
+                        className="w-full rounded-xl border font-bold p-1 text-center"
+                        />
+                </div>
+                </div>
+
         </div>
 
         <div className="mt-0">
@@ -568,7 +632,7 @@ export function VendaModal({
                 onChange={(e) =>
                     setObservacao(e.target.value)
                 }
-                className="w-full rounded-xl border p-3"
+                className="w-full rounded-xl border p-1"
             />
         </div>
 
