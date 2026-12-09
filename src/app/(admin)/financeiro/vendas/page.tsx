@@ -2,6 +2,11 @@ import { prisma } from "@/lib/prisma";
 import VendasClient from "./vendas-client";
 import { TabelaVendas } from "@/components/vendas/tabela-vendas";
 import { FiltroPeriodo } from "../../../../components/filtro-periodo";
+import {
+  ValoresOcultosProvider,
+  BotaoOcultarValores,
+  Valor,
+} from "@/components/vendas/valores-ocultos";
 
 export const dynamic = "force-dynamic";
 
@@ -112,125 +117,137 @@ export default async function VendasPage({
   }));
 
   return (
+    <ValoresOcultosProvider>
 
-  <div className="mx-auto w-full max-w-7xl">
+      <div className="mx-auto w-full max-w-7xl">
 
-    {/* Cabeçalho */}
+        {/* Cabeçalho */}
 
-    <div className="mb-8 flex items-start justify-between">
+        <div className="mb-8 flex items-start justify-between">
 
-      <div>
+          <div>
 
-        <p className="text-xs uppercase tracking-[0.3em] text-stone-500">
-          Financeiro
-        </p>
+            <p className="text-xs uppercase tracking-[0.3em] text-stone-500">
+              Financeiro
+            </p>
 
-        <h1 className="mt-2 text-5xl font-bold">
-          Vendas
-        </h1>
+            <h1 className="mt-2 text-5xl font-bold">
+              Vendas
+            </h1>
 
-      </div>
+          </div>
 
-      <VendasClient
-          produtos={produtos.map(
-            (produto) => ({
-              id: produto.id,
-              nome: produto.nome,
-              valor: Number(
-                produto.valorPadrao
-              ),
-              valorCusto: Number(
-                produto.valorCusto
-              ),
-              filamentoGramas: Number(
-                produto.filamentoGramas
-              )
-            })
-          )}
+          <VendasClient
+              produtos={produtos.map(
+                (produto) => ({
+                  id: produto.id,
+                  nome: produto.nome,
+                  valor: Number(
+                    produto.valorPadrao
+                  ),
+                  valorCusto: Number(
+                    produto.valorCusto
+                  ),
+                  filamentoGramas: Number(
+                    produto.filamentoGramas
+                  )
+                })
+              )}
 
-          pessoas={pessoas.map(
-            (pessoa) => ({
-              id: pessoa.id,
-              nome: pessoa.nome,
-            })
-          )}
+              pessoas={pessoas.map(
+                (pessoa) => ({
+                  id: pessoa.id,
+                  nome: pessoa.nome,
+                })
+              )}
 
+            />
+
+        </div>
+
+        {/* Filtros e Resumo */}
+
+        <div className="mb-6 flex items-center justify-between">  
+
+              <div className="flex items-center gap-3">
+                <FiltroPeriodo mes={mes} ano={ano} anos={anos} />
+                <BotaoOcultarValores />
+              </div>      
+
+          <div className="grid grid-cols-4 gap-3">
+
+            <div className="rounded-2xl border p-4 text-center">
+
+              <div className="text-xs uppercase text-stone-500">
+                Pedidos
+              </div>
+
+              <div className="text-2xl font-bold">
+                <Valor mascara="•••">
+                  {quantidadePedidos}
+                </Valor>
+              </div>
+
+            </div>
+
+            <div className="rounded-2xl border p-4 text-center">
+
+              <div className="text-xs uppercase text-stone-500">
+                Itens Vendidos
+              </div>
+
+              <div className="text-2xl font-bold">
+                <Valor mascara="•••">
+                  {totalItens}
+                </Valor>
+              </div>
+
+            </div>
+
+            <div className="rounded-2xl border p-4 text-center">
+
+              <div className="text-xs uppercase text-stone-500">
+                Ticket Médio
+              </div>
+
+              <div className="text-2xl font-bold">
+                <Valor>
+                  R$ {ticketMedio.toLocaleString(
+                    "pt-BR",
+                    {
+                      minimumFractionDigits: 2,
+                    }
+                  )}
+                </Valor>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border p-4 text-center">
+
+              <div className="text-xs uppercase text-stone-500">
+                Total do Mês
+              </div>
+
+              <div className="text-2xl font-bold">
+                <Valor>
+                  R$ {totalMes.toLocaleString(
+                    "pt-BR",
+                    {
+                      minimumFractionDigits: 2,
+                    }
+                  )}
+                </Valor>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <TabelaVendas
+          vendas={vendasTabela}
         />
 
-    </div>
-
-    {/* Filtros e Resumo */}
-
-    <div className="mb-6 flex items-center justify-between">
-      
-          <FiltroPeriodo mes={mes} ano={ano} anos={anos} />        
-
-      <div className="grid grid-cols-4 gap-3">
-
-        <div className="rounded-2xl border p-4 text-center">
-
-          <div className="text-xs uppercase text-stone-500">
-            Pedidos
-          </div>
-
-          <div className="text-2xl font-bold">
-            {quantidadePedidos}
-          </div>
-
-        </div>
-
-        <div className="rounded-2xl border p-4 text-center">
-
-          <div className="text-xs uppercase text-stone-500">
-            Itens Vendidos
-          </div>
-
-          <div className="text-2xl font-bold">
-            {totalItens}
-          </div>
-
-        </div>
-
-        <div className="rounded-2xl border p-4 text-center">
-
-          <div className="text-xs uppercase text-stone-500">
-            Ticket Médio
-          </div>
-
-          <div className="text-2xl font-bold">
-            R$ {ticketMedio.toLocaleString(
-              "pt-BR",
-              {
-                minimumFractionDigits: 2,
-              }
-            )}
-          </div>
-        </div>
-
-        <div className="rounded-2xl border p-4 text-center">
-
-          <div className="text-xs uppercase text-stone-500">
-            Total do Mês
-          </div>
-
-          <div className="text-2xl font-bold">
-            R$ {totalMes.toLocaleString(
-              "pt-BR",
-              {
-                minimumFractionDigits: 2,
-              }
-            )}
-          </div>
-        </div>
       </div>
-    </div>
-
-    <TabelaVendas
-      vendas={vendasTabela}
-    />
-
-  </div>
-
-);
+    </ValoresOcultosProvider>
+  );
     
 }

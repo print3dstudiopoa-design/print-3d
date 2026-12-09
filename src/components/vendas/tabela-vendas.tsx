@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ExcluirVenda } from "./excluir-venda";
+import { Valor } from "@/components/vendas/valores-ocultos";
 
 interface Props {
   vendas: Venda[];
@@ -215,19 +216,19 @@ export function TabelaVendas({
                     </td>
 
                   <td className="px-5 py-4 text-right">
+                    <Valor>             
+                        R${" "}
 
-                    R${" "}
-
-                    {Number(
-                      venda.valorTotal
-                    ).toLocaleString(
-                      "pt-BR",
-                      {
-                        minimumFractionDigits:
-                          2,
-                      }
-                    )}
-
+                        {Number(
+                          venda.valorTotal
+                        ).toLocaleString(
+                          "pt-BR",
+                          {
+                            minimumFractionDigits:
+                              2,
+                          }
+                        )}
+                    </Valor>
                   </td>
 
                   <td className="px-5 py-4">
