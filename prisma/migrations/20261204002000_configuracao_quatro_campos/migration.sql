@@ -1,3 +1,5 @@
+DROP TABLE IF EXISTS "public"."Configuracao";
+
 -- CreateTable
 CREATE TABLE "public"."Configuracao" (
     "id" TEXT NOT NULL,
@@ -9,3 +11,4 @@ CREATE TABLE "public"."Configuracao" (
 
     CONSTRAINT "Configuracao_pkey" PRIMARY KEY ("id")
 );
+

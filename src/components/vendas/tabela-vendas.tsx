@@ -115,7 +115,7 @@ export function TabelaVendas({
                 Produtos
               </th>
 
-              <th className="px-5 py-4 text-left text-xs uppercase">
+              <th className="px-5 py-4 text-center text-xs uppercase">
                 Pagamento
               </th>
 
@@ -141,7 +141,7 @@ export function TabelaVendas({
                   className="border-b"
                 >
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-2">
                     #{String(
                       venda.codigo
                     ).padStart(
@@ -150,7 +150,7 @@ export function TabelaVendas({
                     )}
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-2">
                     {new Date(
                       venda.dataPedido
                     ).toLocaleDateString(
@@ -158,11 +158,11 @@ export function TabelaVendas({
                     )}
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-2">
                     {venda.cliente}
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-2">
 
                     {venda.itens.map(
                       (item: ItemVenda) => (
@@ -185,13 +185,14 @@ export function TabelaVendas({
 
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-2 text-center">
 
                     <span
                       className={`
                         rounded-full
                         px-3
                         py-1
+                        whitespace-nowrap
                         text-xs
                         font-medium
 
@@ -215,7 +216,7 @@ export function TabelaVendas({
 
                     </td>
 
-                  <td className="px-5 py-4 text-right">
+                  <td className="px-5 py-2 whitespace-nowrap text-right">
                     <Valor>             
                         R${" "}
 
@@ -231,7 +232,7 @@ export function TabelaVendas({
                     </Valor>
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-2">
 
                     <div className="flex justify-center gap-3">
                         

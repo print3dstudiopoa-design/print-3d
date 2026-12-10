@@ -231,3 +231,31 @@ model Configuracao {
   energiaKwh      Float    @default(0.95)
   updatedAt       DateTime @updatedAt
 }
+
+enum TipoIdeia {
+  PRODUTO
+  KIT
+  FEIRA
+  EVENTO
+  MELHORIA
+  OUTRO
+}
+
+enum SituacaoIdeia {
+  IDEIA
+  PLANEJANDO
+  EM_ANDAMENTO
+  CONCLUIDA
+  ARQUIVADA
+}
+
+model Ideia {
+  id        String        @id @default(cuid())
+  codigo    Int           @default(autoincrement())
+  titulo    String
+  tipo      TipoIdeia     @default(PRODUTO)
+  situacao  SituacaoIdeia @default(IDEIA)
+  descricao String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}

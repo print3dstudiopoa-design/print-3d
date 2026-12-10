@@ -103,37 +103,37 @@ export function TabelaProdutos({
                   key={produto.id}
                   className="border-b"
                 >
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-2">
                     {String(
                       produto.codigo
                     ).padStart(3, "0")}
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-2">
                     {produto.nome}
                   </td>
 
-                  <td className="px-5 py-4 text-center">
+                  <td className="px-5 py-2 text-center">
                     {produto.tempo}
                   </td>
 
-                  <td className="px-5 py-4 text-center">
+                  <td className="px-5 py-2 text-center">
                     {produto.filamento}
                   </td>
 
-                  <td className="px-5 py-4 text-center">
+                  <td className="px-5 py-2 text-center">
                     {produto.corPadrao}
                   </td>
 
-                  <td className="px-5 py-4 text-center">
+                  <td className="px-5 py-2 text-center">
                     {moeda(produto.valorCusto)}
                   </td>
                   
-                  <td className="px-5 py-4 text-center">
+                  <td className="px-5 py-2 text-center">
                     {produto.valor}
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-2">
                     <div className="flex justify-center gap-3">
                       <EditarProduto
                         produto={{

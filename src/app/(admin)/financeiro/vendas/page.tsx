@@ -119,7 +119,7 @@ export default async function VendasPage({
   return (
     <ValoresOcultosProvider>
 
-      <div className="mx-auto w-full max-w-7xl">
+      <div className="mx-auto w-full max-w-8xl">
 
         {/* Cabeçalho */}
 

@@ -191,7 +191,7 @@ export function TabelaEncomendas({
                   className="border-b"
                 >
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-3">
                     {String(
                       encomenda.codigo
                     ).padStart(
@@ -200,13 +200,13 @@ export function TabelaEncomendas({
                     )}
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-3">
                     {
                       encomenda.cliente
                     }
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-3">
                       {encomenda.itens.length > 0 ? (
                         <ul className="space-y-1">
                           {encomenda.itens.map((item) => (
@@ -220,7 +220,7 @@ export function TabelaEncomendas({
                       )}
                   </td>
 
-                  <td className="px-5 py-4 text-center">
+                  <td className="px-5 py-3 text-center">
 
                     {encomenda.dataEntrega
                       ? new Date(
@@ -232,7 +232,7 @@ export function TabelaEncomendas({
 
                   </td>
 
-                  <td className="px-5 py-4 text-center">
+                  <td className="px-5 py-3 text-center">
 
                     <select
                       value={encomenda.status}
@@ -274,7 +274,7 @@ export function TabelaEncomendas({
 
                   </td>
 
-                  <td className="px-5 py-4 text-center">
+                  <td className="px-5 py-3 text-center">
 
                     R${" "}
                     {Number(
@@ -289,7 +289,7 @@ export function TabelaEncomendas({
 
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-3">
                     <div className="flex justify-center gap-3">
                       <VisualizarEncomenda encomenda={encomenda} />
 

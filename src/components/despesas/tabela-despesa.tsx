@@ -49,9 +49,9 @@ export function TabelaDespesas({
         onChange={(e) =>
           setPesquisa(e.target.value)
         }
-        className="mb-5 w-full max-w-md rounded-xl border border-stone-300 bg-white px-4 py-3"/>
+        className="mb-2 w-full max-w-md rounded-xl border border-stone-300 bg-white px-4 py-3"/>
 
-      <div className="overflow-hidden rounded-3xl border bg-white">
+      <div className="overflow-hidden rounded-xl border bg-white">
         <table className="w-full">
           <thead>
             <tr className="border-b">
@@ -88,13 +88,13 @@ export function TabelaDespesas({
                   key={despesa.id}
                   className="border-b"
                 >
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-2">
                     {String(
                       despesa.codigo
                     ).padStart(3, "0")}
                   </td>
 
-                  <td className="px-5 py-4 text-center">
+                  <td className="px-5 py-2 text-center">
                     {despesa.data
                       ? new Date(
                           despesa.data
@@ -102,15 +102,15 @@ export function TabelaDespesas({
                       : "-"}
                   </td>
 
-                  <td className="px-5 py-4 text-left">
+                  <td className="px-5 py-2 text-left">
                     {despesa.descricao}
                   </td>
 
-                  <td className="px-5 py-4 text-center">
+                  <td className="px-5 py-2 text-center">
                     {nomesCategoria[despesa.categoria] ?? despesa.categoria}
                   </td>
 
-                  <td className="px-5 py-4 text-center">
+                  <td className="px-5 py-2 text-center">
                     R${" "}
                     {despesa.valor.toLocaleString("pt-BR", {
                       minimumFractionDigits: 2,
@@ -118,7 +118,7 @@ export function TabelaDespesas({
                     })}
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-2">
                     <div className="flex justify-center gap-3">
                       <EditarDespesa
                         despesa={despesa}

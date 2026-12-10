@@ -85,12 +85,12 @@ export function ConfiguracoesForm({ configInicial }: Props) {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4">
         {GRUPOS.map((grupo) => (
-          <div key={grupo.titulo} className="rounded-xl border bg-white p-4">
+          <div key={grupo.titulo} className="rounded-4xl border bg-white p-4">
             <h3 className="mb-3 font-semibold">{grupo.titulo}</h3>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-1">
               {grupo.campos.map((campo) => (
                 <div key={campo.chave}>
                   <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-stone-500">
@@ -103,7 +103,7 @@ export function ConfiguracoesForm({ configInicial }: Props) {
                     step={campo.step}
                     value={valores[campo.chave]}
                     onChange={(e) => alterar(campo.chave, e.target.value)}
-                    className="w-full rounded-xl border p-2"
+                    className="rounded-xl border p-2"
                   />
                 </div>
               ))}

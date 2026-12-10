@@ -91,23 +91,23 @@ export function TabelaPessoas({
                   key={pessoa.id}
                   className="border-b"
                 >
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-2">
                     {pessoa.nome}
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-2">
                     {pessoa.telefone}
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-2">
                     {pessoa.cidade}
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-2">
                     {pessoa.email}
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-2">
                     <div className="flex justify-center gap-3">
                       {pessoa.editar}
 
