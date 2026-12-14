@@ -6,7 +6,7 @@ import {
   ValoresOcultosProvider,
   BotaoOcultarValores,
   Valor,
-} from "@/components/vendas/valores-ocultos";
+} from "@/components/valores-ocultos";
 
 export const dynamic = "force-dynamic";
 

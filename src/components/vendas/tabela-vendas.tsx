@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ExcluirVenda } from "./excluir-venda";
-import { Valor } from "@/components/vendas/valores-ocultos";
+import { Valor } from "@/components/valores-ocultos";
 
 interface Props {
   vendas: Venda[];
