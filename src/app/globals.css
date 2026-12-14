@@ -149,3 +149,24 @@
 
   color: #8b8177;
 }
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  aside {
+    display: none !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body,
+  main {
+    height: auto !important;
+    overflow: visible !important;
+  }
+}
