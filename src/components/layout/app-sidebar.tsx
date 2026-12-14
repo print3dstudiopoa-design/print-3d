@@ -1,5 +1,6 @@
 "use client";
-
+import { ShieldCheck, LogOut } from "lucide-react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
@@ -71,19 +72,41 @@ const menu = [
     href: "/ideias",
     icon: Lightbulb,
   },
-
   {
     label: "Configurações",
     href: "/configuracoes",
     icon: Settings,
   },
+   {
+    label: "Usuários",
+    href: "/usuarios",
+    icon: ShieldCheck,
+    somenteAdmin: true,
+  },
 ];
 
-export function AppSidebar() {
+export function AppSidebar({
+  nome,
+  papel,
+}: {
+  nome: string;
+  papel: string;
+}) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  const itens = menu.filter(
+    (item) => !("somenteAdmin" in item && item.somenteAdmin) || papel === "ADMIN"
+  );
+
+  async function sair() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.replace("/login");
+    router.refresh();
+  }
 
   return (
-    <aside className="w-64 border-r bg-white">
+   <aside className="flex w-64 flex-col border-r bg-white">
       <div className="border-b p-4">
         <Image
           src="/branding/logo-print3d.png"
@@ -104,7 +127,7 @@ export function AppSidebar() {
       </div>
 
       <nav className="flex flex-col gap-1 p-3">
-          {menu.map((item) => {
+          {itens.map((item) => {
 
             if (item.children) {
 
@@ -183,6 +206,20 @@ export function AppSidebar() {
             );
           })}
       </nav>
+
+      <div className="mt-auto border-t p-4">
+        <p className="truncate text-sm font-medium">{nome}</p>
+
+        <button
+          type="button"
+          onClick={sair}
+          className="mt-2 flex items-center gap-2 text-sm text-stone-500 hover:text-red-600"
+        >
+          <LogOut size={16} />
+          Sair
+        </button>
+      </div>
+
     </aside>
   );
 }
